@@ -114,18 +114,20 @@ def star(d, cx, cy, r, fill=GOLD, outline=INK, rot=-90):
     poly(d, seq, fill, outline, 3)
 
 
-def paw(d, cx, cy, size, deg, color):
+def paw(d, cx, cy, size, deg, color, outline=None):
     """A paw print: main pad plus four toes, rotated by deg."""
     a = math.radians(deg)
     def place(dx, dy):
         return (cx + dx * math.cos(a) - dy * math.sin(a),
                 cy + dx * math.sin(a) + dy * math.cos(a))
     x, y = place(0, size * 0.25)
-    rot_ell(d, x, y, size * 0.52, size * 0.42, deg, fill=color)
+    rot_ell(d, x, y, size * 0.52, size * 0.42, deg, fill=color,
+            outline=outline, width=2)
     for dx, dy, r in ((-0.62, -0.28, 0.24), (-0.22, -0.52, 0.27),
                       (0.22, -0.52, 0.27), (0.62, -0.28, 0.24)):
         x, y = place(dx * size, dy * size)
-        rot_ell(d, x, y, r * size, r * size * 1.25, deg, fill=color)
+        rot_ell(d, x, y, r * size, r * size * 1.25, deg, fill=color,
+                outline=outline, width=2)
 
 
 def font(size):
@@ -276,8 +278,14 @@ def table_and_cat(d):
     circ(d, cx, cy - 18, 52, fill=GREY, outline=INK, width=4)       # head
     for dx in (-26, 0, 26):                                         # stripes
         line(d, [(cx + dx, cy - 66), (cx + dx, cy - 48)], fill=GREY_D, width=6)
+    # one eye serenely shut, the other open and side-eyeing the dog:
+    # the cat knows exactly who did it
     arc(d, cx - 38, cy - 34, cx - 8, cy - 6, 200, 340, fill=INK, width=5)
-    arc(d, cx + 8, cy - 34, cx + 38, cy - 6, 200, 340, fill=INK, width=5)
+    ell(d, cx + 10, cy - 34, cx + 40, cy - 8, fill=(255, 255, 255),
+         outline=INK, width=4)
+    circ(d, cx + 31, cy - 21, 8, fill=INK)
+    circ(d, cx + 28, cy - 25, 3, fill=(255, 255, 255))
+    line(d, [(cx + 8, cy - 38), (cx + 42, cy - 34)], fill=INK, width=5)
     poly(d, [(cx - 7, cy - 8), (cx + 7, cy - 8), (cx, cy + 2)], fill=(220, 110, 130),
          outline=INK, width=2)
     arc(d, cx - 20, cy - 4, cx + 2, cy + 16, 20, 150, fill=INK, width=4)
@@ -286,11 +294,13 @@ def table_and_cat(d):
         for dy in (-2, 8):
             line(d, [(cx + sgn * 30, cy + dy), (cx + sgn * 72, cy + dy - 6)],
                  fill=INK, width=3)
-    # pointing foreleg, aimed straight at the dog
-    line(d, [(cx + 34, cy + 44), (cx + 108, cy + 20)], fill=GREY, width=21)
-    line(d, [(cx + 34, cy + 44), (cx + 108, cy + 20)], fill=INK, width=2)
-    circ(d, cx + 114, cy + 18, 15, fill=GREY, outline=INK, width=4)
-    line(d, [(cx + 124, cy + 14), (cx + 146, cy + 10)], fill=GREY, width=10)
+    # pointing foreleg, aimed straight at the dog, ink underlay first
+    # so the accusation reads against the pale tablecloth
+    line(d, [(cx + 34, cy + 44), (cx + 108, cy + 20)], fill=INK, width=27)
+    line(d, [(cx + 34, cy + 44), (cx + 108, cy + 20)], fill=GREY, width=19)
+    circ(d, cx + 114, cy + 18, 16, fill=GREY, outline=INK, width=4)
+    line(d, [(cx + 124, cy + 14), (cx + 150, cy + 9)], fill=INK, width=14)
+    line(d, [(cx + 124, cy + 14), (cx + 150, cy + 9)], fill=GREY, width=8)
     ell(d, cx - 44, cy + 84, cx - 6, cy + 104, fill=GREY, outline=INK, width=4)
     ell(d, cx + 8, cy + 84, cx + 46, cy + 104, fill=GREY, outline=INK, width=4)
 
@@ -419,39 +429,57 @@ def dog(d):
     rot_ell(d, cx + 26, 150, 92, 26, -13, outline=(120, 84, 10), width=17)
     rot_ell(d, cx + 26, 150, 92, 26, -13, outline=GOLD, width=11)
     line(d, [(cx + 6, 172), (cx - 2, 204)], fill=(120, 84, 10), width=4)
-    # raised innocent eyebrows
-    arc(d, cx - 118, 252, cx - 34, 316, 195, 345, fill=INK, width=11)
-    arc(d, cx + 34, 252, cx + 118, 316, 195, 345, fill=INK, width=11)
-    # huge shifty eyes, pupils slid toward the turkey
+    # worried guilty eyebrows: inner ends lifted, outer ends drooping,
+    # deliberately uneven so the "innocent" act looks performed
+    line(d, [(cx - 122, 292), (cx - 84, 268), (cx - 38, 258)], fill=INK, width=12)
+    line(d, [(cx + 38, 252), (cx + 84, 264), (cx + 122, 288)], fill=INK, width=12)
+    # huge shifty eyes, pupils slid hard toward the cat it is blaming,
+    # with a drooping upper lid on the far eye for extra panic
     for sgn in (-1, 1):
         ex = cx + sgn * 74
         ell(d, ex - 52, 300, ex + 52, 424, fill=(255, 255, 255),
              outline=INK, width=6)
-        circ(d, ex - 24, 344, 27, fill=(52, 32, 20))
-        circ(d, ex - 24, 344, 15, fill=(18, 12, 10))
-        circ(d, ex - 33, 334, 8, fill=(255, 255, 255))
-        circ(d, ex - 14, 356, 4, fill=(255, 255, 255))
+        circ(d, ex - 30, 352, 27, fill=(52, 32, 20))
+        circ(d, ex - 30, 352, 15, fill=(18, 12, 10))
+        circ(d, ex - 39, 342, 8, fill=(255, 255, 255))
+        circ(d, ex - 20, 364, 4, fill=(255, 255, 255))
         arc(d, ex - 52, 300, ex + 52, 424, 200, 340, fill=INK, width=7)
+        arc(d, ex - 42, 386, ex + 42, 438, 25, 155, fill=(172, 108, 54), width=5)
+    poly(d, [(cx + 24, 302), (cx + 124, 310), (cx + 118, 344),
+             (cx + 66, 330), (cx + 28, 340)], fill=DOG)
+    line(d, [(cx + 28, 340), (cx + 66, 330), (cx + 118, 344)], fill=INK, width=6)
     # muzzle
     ell(d, cx - 108, 414, cx + 108, 566, fill=CREAM, outline=INK, width=5)
     ell(d, cx - 46, 414, cx + 46, 478, fill=(38, 26, 24), outline=INK, width=4)
     ell(d, cx - 30, 424, cx - 2, 444, fill=(110, 92, 92))
     line(d, [(cx, 478), (cx, 502)], fill=INK, width=5)
-    # forced innocent grin: clenched teeth
-    rrect(d, cx - 78, 500, cx + 78, 548, 20, fill=(255, 255, 255),
-          outline=INK, width=5)
-    line(d, [(cx - 78, 524), (cx + 78, 524)], fill=INK, width=4)
-    for dx in (-52, -26, 0, 26, 52):
-        line(d, [(cx + dx, 502), (cx + dx, 546)], fill=INK, width=3)
+    # forced innocent grin: a wobbly clenched smile, narrower and
+    # lopsided, with only a few tooth seams so it reads as a grimace
+    # rather than a barred window; one corner trembles upward
+    poly(d, [(cx - 72, 508), (cx - 38, 498), (cx + 8, 502), (cx + 52, 496),
+             (cx + 80, 506), (cx + 68, 536), (cx + 24, 548), (cx - 30, 546),
+             (cx - 66, 534)], fill=(255, 255, 255), outline=INK, width=5)
+    line(d, [(cx - 66, 524), (cx - 24, 519), (cx + 28, 521), (cx + 72, 515)],
+         fill=(150, 116, 96), width=3)
+    for dx, dy in [(-38, 500), (2, 503), (42, 499)]:
+        line(d, [(cx + dx, dy), (cx + dx - 3, 543)], fill=(120, 92, 78), width=3)
     arc(d, cx - 104, 470, cx - 62, 530, 90, 230, fill=INK, width=6)
     arc(d, cx + 62, 470, cx + 104, 530, 310, 90, fill=INK, width=6)
-    # gravy all over the chin, one drip mid-fall
-    poly(d, blob_pts(cx - 62, 562, 40, 16, 0.3, 3), fill=GRAVY)
-    poly(d, blob_pts(cx + 66, 558, 33, 14, 0.3, 7), fill=GRAVY)
-    line(d, [(cx + 30, 556), (cx + 30, 596)], fill=GRAVY, width=11)
-    circ(d, cx + 30, 606, 10, fill=GRAVY)
-    # cranberry smear on one cheek
-    poly(d, blob_pts(cx + 128, 452, 26, 17, 0.35, 4), fill=RED)
+    line(d, [(cx + 84, 500), (cx + 98, 490)], fill=INK, width=5)
+    line(d, [(cx + 88, 514), (cx + 104, 510)], fill=INK, width=4)
+    # gravy on the chin in two glossy smears with a highlight, one
+    # drip mid-fall onto the collar bell
+    poly(d, blob_pts(cx - 56, 560, 36, 13, 0.22, 3), fill=GRAVY)
+    poly(d, blob_pts(cx + 60, 556, 30, 12, 0.22, 7), fill=GRAVY)
+    line(d, [(cx - 72, 556), (cx - 44, 552)], fill=(196, 132, 74), width=5)
+    line(d, [(cx + 30, 554), (cx + 30, 594)], fill=GRAVY, width=11)
+    circ(d, cx + 30, 604, 10, fill=GRAVY)
+    circ(d, cx + 26, 600, 3, fill=(220, 160, 100))
+    # cranberry sauce wiped across one cheek: a flat glossy smear
+    # with no drip, so it cannot be mistaken for a wound
+    rot_ell(d, cx + 122, 454, 30, 13, -14, fill=RED)
+    line(d, [(cx + 104, 448), (cx + 128, 442)], fill=(240, 120, 120), width=5)
+    circ(d, cx + 146, 466, 5, fill=RED)
     # sweat drops of panic
     for x, y in [(cx - 186, 268), (cx + 192, 300), (cx - 168, 208)]:
         poly(d, [(x, y - 26), (x + 15, y + 10), (x - 15, y + 10)],
@@ -460,10 +488,12 @@ def dog(d):
 
 
 def foreground(d):
-    # gravy paw-print trail across the rug: turkey -> dog, the smoking gun
-    paw(d, 486, 920, 26, 78, (246, 206, 148))
-    paw(d, 556, 940, 27, 84, (246, 206, 148))
-    paw(d, 622, 916, 26, 72, (246, 206, 148))
+    # gravy paw-print trail across the rug: turkey -> dog, the
+    # smoking gun, pale and large enough that each pad and toe
+    # reads as a paw print against the red rug
+    paw(d, 512, 900, 32, 78, (250, 216, 156), outline=(110, 62, 30))
+    paw(d, 592, 928, 33, 84, (250, 216, 156), outline=(110, 62, 30))
+    paw(d, 668, 896, 32, 72, (250, 216, 156), outline=(110, 62, 30))
     # caption ribbon
     rrect(d, 252, 952, 772, 1014, 30, fill=CREAM, outline=INK, width=5)
     poly(d, [(252, 966), (206, 952), (222, 1000), (252, 1002)], fill=RED,
